@@ -1,39 +1,37 @@
 package days
 
-import InputKind
+import bottom
 import histo
 import inputLines
-import inputString
 import log
+import top
 
-object Day01: Day {
-    override fun part1(inputKind: InputKind) {
-        val ids = this
-            .inputLines(inputKind)
-            .map { it.toInt() }
+object Day01 : Day {
+    val input: List<Int> by lazy {
+        val ids = this.inputLines().map { it.toInt() }
+        log("Input", ids)
+        ids
+    }
+
+    override fun part1() {
+        val ids = input
 
         val counts = histo(ids)
-        val top3 = counts.toList().sortedBy { -it.second }.take(3)
-        val product = top3.map { it.first }.reduce { a, b -> a * b }
+        val top3 = top(counts, 3)
+        val product = top3.map { it.first }.reduce(Int::times)
 
-        log("Input", ids)
         log("Top 3", top3.toMap())
         log("Result", product)
     }
 
-    override fun part2(inputKind: InputKind) {
-        val ids = this
-            .inputLines(inputKind)
-            .map { it.toInt() }
+    override fun part2() {
+        val ids = input
 
         val counts = histo(ids)
-        val top3 = counts.toList().sortedBy { it.second }.take(3)
-        val product = top3.map { it.first }.reduce { a, b -> a * b }
+        val bottom3 = bottom(counts, 3)
+        val product = bottom3.map { it.first }.reduce(Int::times)
 
-        log("Input", ids)
-        log("Top 3", top3.toMap())
+        log("Top 3", bottom3.toMap())
         log("Result", product)
     }
-
-
 }

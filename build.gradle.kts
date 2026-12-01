@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.0"
+    id("com.diffplug.spotless") version "8.12.0"
     application
 }
 
@@ -25,6 +26,17 @@ kotlin {
 
 application {
     mainClass = "MainKt"
+}
+
+spotless {
+    ratchetFrom = "origin/main"
+    kotlin {
+        ktfmt().kotlinlangStyle()
+    }
+    kotlinGradle {
+        target("*.gradle.kts")
+        ktfmt().kotlinlangStyle()
+    }
 }
 
 tasks.named<JavaExec>("run") {

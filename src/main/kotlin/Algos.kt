@@ -5,3 +5,13 @@ fun <T> histo(xs: List<T>): Map<T, Int> {
     }
     return map.toMap()
 }
+
+fun <T> top(hist: Map<T, Int>, n: Int): List<Pair<T, Int>> =
+    hist.toList().sortedBy { -it.second }.take(n)
+
+fun <T> bottom(hist: Map<T, Int>, n: Int): List<Pair<T, Int>> =
+    hist.toList().sortedBy { it.second }.take(n)
+
+fun <T : Comparable<T>> top(list: List<T>, n: Int) = list.sortedDescending().take(n)
+
+fun <T : Comparable<T>> bottom(list: List<T>, n: Int) = list.sorted().take(n)
