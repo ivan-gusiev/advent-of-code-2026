@@ -25,6 +25,6 @@ class Args(parser: ArgParser) {
             .default { Part.BOTH }
 
     override fun toString(): String {
-        return "Day: ${day ?: "ALL"}, Part: ${part}, Input: $inputKind"
+        return "days.Day: ${day ?: "ALL"}, Part: ${part}, Input: $inputKind"
     }
 }

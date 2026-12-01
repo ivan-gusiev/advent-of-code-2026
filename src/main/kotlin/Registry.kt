@@ -1,3 +1,5 @@
+import days.Day
+
 private val days: Map<Int, Day> by lazy {
     Day::class.sealedSubclasses
         .map { it.objectInstance!! }
