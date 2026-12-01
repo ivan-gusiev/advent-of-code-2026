@@ -40,16 +40,17 @@ fun lightBlue(string: String): String = colorize(string, TermColor.LIGHT_BLUE)
 
 fun <K, V> mapping(k: K, v: V) = "$k ${lightBlue("->")} $v"
 
-fun <T> log(msg: String, value: Iterable<T>) {
+fun <T> log(msg: String, value: Iterable<T>): Iterable<T> {
     val vals = value.take(11)
     if (vals.count() == 11) {
         println("${green(msg)}: [${vals.joinToString(separator = ", ", postfix = " ...")}]")
     } else {
         println("${green(msg)}: $value")
     }
+    return value
 }
 
-fun <K, V> log(msg: String, value: Map<K, V>) {
+fun <K, V> log(msg: String, value: Map<K, V>): Map<K, V> {
     val vals = value.toList().take(11)
 
     println("${green(msg)}:")
@@ -61,8 +62,10 @@ fun <K, V> log(msg: String, value: Map<K, V>) {
     if (vals.count() == 11) {
         println("...")
     }
+    return value
 }
 
-fun log(msg: String, value: Any?) {
+fun <T> log(msg: String, value: T): T {
     println("${green(msg)}: $value")
+    return value
 }

@@ -10,7 +10,6 @@ object Day01 : Day {
     val input: List<Int> by lazy {
         val ids = this.inputLines().map { it.toInt() }
         log("Input", ids)
-        ids
     }
 
     override fun part1() {
