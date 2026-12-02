@@ -50,6 +50,16 @@ fun <T> log(msg: String, value: Iterable<T>): Iterable<T> {
     return value
 }
 
+fun <T> log(msg: String, value: List<T>): List<T> {
+    val vals = value.take(11)
+    if (vals.count() == 11) {
+        println("${green(msg)}: [${vals.joinToString(separator = ", ", postfix = " ...")}]")
+    } else {
+        println("${green(msg)}: $value")
+    }
+    return value
+}
+
 fun <K, V> log(msg: String, value: Map<K, V>): Map<K, V> {
     val vals = value.toList().take(11)
 
@@ -62,6 +72,13 @@ fun <K, V> log(msg: String, value: Map<K, V>): Map<K, V> {
     if (vals.count() == 11) {
         println("...")
     }
+    return value
+}
+
+fun log(msg: String, value: String): String {
+    val fixedValue = if (value.length > 50)
+        value.substring(0..47) + "..." else value
+    println("${green(msg)}: $fixedValue")
     return value
 }
 

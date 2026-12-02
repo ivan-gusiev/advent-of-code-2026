@@ -11,7 +11,7 @@ fun Day.inputString(): String {
     if (!File(path).exists()) {
         println("File does not exist: $path")
     }
-    return File(path).readText(Charsets.UTF_8)
+    return File(path).readText(Charsets.UTF_8).trimEnd()
 }
 
 fun Day.inputLines(): List<String> {
