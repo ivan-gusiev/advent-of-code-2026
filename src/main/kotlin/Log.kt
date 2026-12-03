@@ -50,6 +50,16 @@ fun <T> log(msg: String, value: Iterable<T>): Iterable<T> {
     return value
 }
 
+fun <T> log(msg: String, value: Sequence<T>): Sequence<T> {
+    val vals = value.take(11)
+    if (vals.count() == 11) {
+        println("${green(msg)}: [${vals.joinToString(separator = ", ", postfix = " ...")}]")
+    } else {
+        println("${green(msg)}: $value")
+    }
+    return value
+}
+
 fun <T> log(msg: String, value: List<T>): List<T> {
     val vals = value.take(11)
     if (vals.count() == 11) {
@@ -76,8 +86,7 @@ fun <K, V> log(msg: String, value: Map<K, V>): Map<K, V> {
 }
 
 fun log(msg: String, value: String): String {
-    val fixedValue = if (value.length > 50)
-        value.substring(0..47) + "..." else value
+    val fixedValue = if (value.length > 50) value.substring(0..47) + "..." else value
     println("${green(msg)}: $fixedValue")
     return value
 }
@@ -85,4 +94,29 @@ fun log(msg: String, value: String): String {
 fun <T> log(msg: String, value: T): T {
     println("${green(msg)}: $value")
     return value
+}
+
+fun <T> logGrid(
+    main: Grid<T>,
+    overlays: List<Pair<Grid<Boolean>, TermColor>> = listOf(),
+    mainColor: TermColor = TermColor.WHITE,
+) {
+    fun loadChar(value: T?): String = value?.toString()?.substring(0..<1) ?: " "
+
+    for (y in 0..<main.height) {
+        for (x in 0..<main.width) {
+            val coord = Vector(x, y)
+            val curChar = loadChar(main[coord])
+            val (item, color) =
+                overlays.fold(curChar to mainColor) { state, (g, color) ->
+                    if (coord in g) {
+                        if (g[coord]) curChar to color else state
+                    } else {
+                        state
+                    }
+                }
+            print(colorize(item, color))
+        }
+        println()
+    }
 }
