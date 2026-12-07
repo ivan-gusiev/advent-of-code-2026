@@ -85,8 +85,8 @@ fun <K, V> log(msg: String, value: Map<K, V>): Map<K, V> {
     return value
 }
 
-fun log(msg: String, value: String): String {
-    val fixedValue = if (value.length > 50) value.substring(0..47) + "..." else value
+fun log(msg: String, value: String, full: Boolean = false): String {
+    val fixedValue = if (value.length > 50 && !full) value.substring(0..47) + "..." else value
     println("${green(msg)}: $fixedValue")
     return value
 }
