@@ -32,6 +32,8 @@ enum class TermColor(val ansi: Int) {
 
 const val RESET = "\u001b[0m"
 
+const val ITER_LIMIT = 31
+
 fun colorize(string: String, color: TermColor): String = "${color.fg}$string${RESET}"
 
 fun green(string: String): String = colorize(string, TermColor.GREEN)
@@ -41,8 +43,8 @@ fun lightBlue(string: String): String = colorize(string, TermColor.LIGHT_BLUE)
 fun <K, V> mapping(k: K, v: V) = "$k ${lightBlue("->")} $v"
 
 fun <T> log(msg: String, value: Iterable<T>): Iterable<T> {
-    val vals = value.take(11)
-    if (vals.count() == 11) {
+    val vals = value.take(ITER_LIMIT)
+    if (vals.count() == ITER_LIMIT) {
         println("${green(msg)}: [${vals.joinToString(separator = ", ", postfix = " ...")}]")
     } else {
         println("${green(msg)}: $value")
@@ -51,8 +53,8 @@ fun <T> log(msg: String, value: Iterable<T>): Iterable<T> {
 }
 
 fun <T> log(msg: String, value: Sequence<T>): Sequence<T> {
-    val vals = value.take(11)
-    if (vals.count() == 11) {
+    val vals = value.take(ITER_LIMIT)
+    if (vals.count() == ITER_LIMIT) {
         println("${green(msg)}: [${vals.joinToString(separator = ", ", postfix = " ...")}]")
     } else {
         println("${green(msg)}: $value")
@@ -61,8 +63,8 @@ fun <T> log(msg: String, value: Sequence<T>): Sequence<T> {
 }
 
 fun <T> log(msg: String, value: List<T>): List<T> {
-    val vals = value.take(11)
-    if (vals.count() == 11) {
+    val vals = value.take(ITER_LIMIT)
+    if (vals.count() == ITER_LIMIT) {
         println("${green(msg)}: [${vals.joinToString(separator = ", ", postfix = " ...")}]")
     } else {
         println("${green(msg)}: $value")
@@ -71,10 +73,10 @@ fun <T> log(msg: String, value: List<T>): List<T> {
 }
 
 fun <K, V> log(msg: String, value: Map<K, V>): Map<K, V> {
-    val vals = value.toList().take(11)
+    val vals = value.toList().take(ITER_LIMIT)
 
     println("${green(msg)}:")
-    for (i in 0..min(vals.count() - 1, 9)) {
+    for (i in 0..min(vals.count() - 1, ITER_LIMIT - 1)) {
         val (k, v) = vals[i]
         println(mapping(k, v))
     }
