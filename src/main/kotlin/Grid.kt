@@ -7,6 +7,8 @@ data class Vector(val x: Int, val y: Int) {
 
     operator fun times(scalar: Int) = Vector(x * scalar, y * scalar)
 
+    operator fun div(scalar: Int) = Vector(x / scalar, y / scalar)
+
     fun isDiagonal() = x == y || x == -y
 
     fun rotate90() = Vector(y, -x)

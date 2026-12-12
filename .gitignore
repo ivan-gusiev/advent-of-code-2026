@@ -37,3 +37,8 @@ build/
 
 # Cannot push inputs
 inputs/
+# Generated images
+output/
+
+# REPL history
+.repl_history

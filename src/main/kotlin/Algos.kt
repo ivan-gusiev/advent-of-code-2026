@@ -33,3 +33,16 @@ fun <T> nthCross(ts: List<T>, n: Int): List<List<T>> {
 
     return cross(ts, nthCross(ts, n - 1)) { a, b -> b + a }
 }
+
+fun String.split2(separator: String = " "): Pair<String, String> {
+    val splitResult = split(separator)
+    if (splitResult.size != 2) throw IllegalArgumentException("Invalid input")
+    return splitResult[0].trim() to splitResult[1].trim()
+}
+
+
+fun String.split3(separator1: String, separator2: String): Triple<String, String, String> {
+    val (a, bc) = split2(separator1)
+    val (b, c) = bc.split2(separator2)
+    return Triple(a, b, c)
+}
