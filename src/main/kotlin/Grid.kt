@@ -43,9 +43,14 @@ class Grid<T> private constructor(val data: Array<Array<T>>) {
 
     operator fun contains(v: Vector): Boolean = v.x in 0..<width && v.y in 0..<height
 
-    override fun toString(): String {
-        return "Grid$size"
-    }
+    override fun toString(): String =
+        "Grid$size"
+
+    fun row(rowIndex: Int): List<Vector> =
+        (0..<width).map { x -> Vector(x, rowIndex) }
+
+    fun col(colIndex: Int): List<Vector> =
+        (0..<height).map { y -> Vector(colIndex, y) }
 
     fun points(): Sequence<Vector> =
         (0..<height).asSequence().flatMap { y ->
@@ -63,6 +68,9 @@ class Grid<T> private constructor(val data: Array<Array<T>>) {
 
         fun create(data: Iterable<String>): Grid<Char> =
             create(data.map { row -> row.toCharArray().toTypedArray() }.toTypedArray())
+
+        inline fun <reified T> create(width: Int, height: Int, zero: T): Grid<T> =
+            create(Array(height) { Array(width) { zero } })
     }
 }
 
@@ -77,3 +85,47 @@ inline fun <A, reified B> Grid<A>.map(transform: (A, Vector) -> B): Grid<B> =
             }
             .toTypedArray(),
     )
+
+/**
+ * The two operations used by [multiply]. `zero` is the identity for `plus` (the starting value of each cell's sum).
+ *
+ * Ordinary arithmetic is (0, +, *). For shortest distances use [minPlus]: `plus` is min and `times` is +.
+ */
+data class Semiring<T>(val zero: T, val plus: (T, T) -> T, val times: (T, T) -> T) {
+    companion object {
+        val intArithmetic = Semiring(0, Int::plus, Int::times)
+        val longArithmetic = Semiring(0L, Long::plus, Long::times)
+
+        /** Shortest paths. [Long.MAX_VALUE] means "no edge" and doesn't overflow when added. */
+        val minPlus = Semiring(
+            zero = Long.MAX_VALUE,
+            plus = ::minOf,
+            times = { a, b -> if (a == Long.MAX_VALUE || b == Long.MAX_VALUE) Long.MAX_VALUE else a + b },
+        )
+    }
+}
+
+/**
+ * Matrix product using the given operations: `result[x, y] = plus over k of times(this[k, y], other[x, k])`.
+ * `this` is treated as a matrix with `height` rows and `width` columns.
+ */
+inline fun <reified T> Grid<T>.multiply(other: Grid<T>, ops: Semiring<T>): Grid<T> {
+    require(width == other.height) { "Cannot multiply $this by $other: width $width != height ${other.height}" }
+    val result = Grid.create(other.width, height, ops.zero)
+    for (y in 0..<height) {
+        for (x in 0..<other.width) {
+            var acc = ops.zero
+            for (k in 0..<width) {
+                acc = ops.plus(acc, ops.times(this[k, y], other[x, k]))
+            }
+            result[x, y] = acc
+        }
+    }
+    return result
+}
+
+@JvmName("timesInt")
+operator fun Grid<Int>.times(other: Grid<Int>): Grid<Int> = multiply(other, Semiring.intArithmetic)
+
+@JvmName("timesLong")
+operator fun Grid<Long>.times(other: Grid<Long>): Grid<Long> = multiply(other, Semiring.longArithmetic)

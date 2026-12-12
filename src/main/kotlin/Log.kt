@@ -102,17 +102,23 @@ fun <T> logGrid(
     main: Grid<T>,
     overlays: List<Pair<Grid<Boolean>, TermColor>> = listOf(),
     mainColor: TermColor = TermColor.WHITE,
+    colw: Int = 1,
 ) {
-    fun loadChar(value: T?): String = value?.toString()?.substring(0..<1) ?: " "
+    val space = if (colw == 1) "" else " "
+    fun loadRepr(value: T?): String {
+        if (value == null) return " ".repeat(colw) + space
+        return value.toString().take(colw).padStart(colw) + space
+    }
+
 
     for (y in 0..<main.height) {
         for (x in 0..<main.width) {
             val coord = Vector(x, y)
-            val curChar = loadChar(main[coord])
+            val curRepr = loadRepr(main[coord])
             val (item, color) =
-                overlays.fold(curChar to mainColor) { state, (g, color) ->
+                overlays.fold(curRepr to mainColor) { state, (g, color) ->
                     if (coord in g) {
-                        if (g[coord]) curChar to color else state
+                        if (g[coord]) curRepr to color else state
                     } else {
                         state
                     }
